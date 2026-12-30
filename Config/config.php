@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'name'        => 'Automatio Research',
     'description' => 'Ask an AI agent to look something up on the web, next to a contact, and keep the answer as a note.',
-    'version'     => '1.0.0',
+    'version'     => '1.0.1',
     'author'      => 'Automatio',
     'routes'      => [
         'main' => [
