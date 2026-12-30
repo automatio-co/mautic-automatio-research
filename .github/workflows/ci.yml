@@ -1,0 +1,58 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  mautic:
+    name: Mautic ${{ matrix.mautic }} on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mautic: "7.0.0", php: "8.2" }
+          - { mautic: "7.3.0", php: "8.4" }
+    env:
+      AUTOMATIO_BASE_URL: http://127.0.0.1:8099/api/v1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: plugin
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, mbstring, xml, zip, gd, curl, intl, imap, bcmath
+          ini-values: memory_limit=1G
+      - name: Install Mautic with the plugin
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e "CREATE DATABASE mautic CHARACTER SET utf8mb4"
+          mkdir mautic && cd mautic
+          curl -fsSL -o ../mautic.zip https://github.com/mautic/mautic/releases/download/${{ matrix.mautic }}/${{ matrix.mautic }}.zip
+          unzip -q ../mautic.zip
+          php bin/console mautic:install http://127.0.0.1:8012 -f -n --db_driver=pdo_mysql --db_host=127.0.0.1 --db_port=3306 --db_name=mautic --db_user=root --db_password=root --admin_firstname=Ana --admin_lastname=Horvat --admin_username=admin --admin_email=ana@example.com --admin_password=Automatio-demo-1
+          (cd ../plugin && git archive --prefix=AutomatioResearchBundle/ HEAD) | tar -x -C plugins
+          cp -r ../plugin/Tests plugins/AutomatioResearchBundle/Tests
+          php bin/console cache:clear
+          php bin/console mautic:plugins:install
+      - name: The plugin in a real browser
+        run: |
+          (node plugin/Tests/fake-api.mjs > api.log 2>&1 &)
+          cd mautic
+          php plugins/AutomatioResearchBundle/Tests/demo.php | tee demo.log
+          (PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8012 -t . plugins/AutomatioResearchBundle/Tests/router.php > serve.log 2>&1 &)
+          sleep 2
+          mkdir ../browser && cp ../plugin/Tests/browser.mjs ../browser && cd ../browser
+          npm init -y > /dev/null && npm install playwright@1 && npx playwright install --with-deps chromium
+          node browser.mjs "$(grep -oP 'CONTACT \K\d+' ../mautic/demo.log)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.mautic }}
+          path: |
+            browser/shots
+            mautic/serve.log
+            mautic/var/logs

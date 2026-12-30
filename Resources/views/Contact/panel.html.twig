@@ -1,0 +1,16 @@
+{% set labels = {
+    research: 'automatio.research'|trans,
+    read: 'automatio.read'|trans,
+    researchHint: 'automatio.hint'|trans,
+    save: 'automatio.save'|trans,
+    open: 'automatio.open'|trans,
+    note: 'automatio.warning'|trans,
+} %}
+<div class="tab-pane fade bdr-w-0" id="automatio-container">
+    <div class="automatio-research">
+        {% if company %}
+            <button type="button" class="btn btn-ghost btn-sm automatio-research-take" data-text="{{ company }}">{{ 'automatio.take'|trans }}</button>
+        {% endif %}
+        <div data-automatio-desk data-draft="1" data-url="{{ path('automatio_research_desk', {leadId: leadId}) }}" data-labels="{{ labels|json_encode }}"></div>
+    </div>
+</div>

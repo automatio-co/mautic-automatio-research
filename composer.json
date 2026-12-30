@@ -1,0 +1,21 @@
+{
+  "name": "automatio/mautic-automatio-research",
+  "description": "Ask an AI agent to look something up on the web, next to a Mautic contact, and keep the answer as a note",
+  "type": "mautic-plugin",
+  "license": "MIT",
+  "keywords": ["mautic", "plugin", "integration", "ai", "research", "crm"],
+  "homepage": "https://github.com/automatio-co/mautic-automatio-research",
+  "authors": [{ "name": "Automatio", "homepage": "https://automatio.ai" }],
+  "support": {
+    "email": "support@automatio.ai",
+    "issues": "https://github.com/automatio-co/mautic-automatio-research/issues"
+  },
+  "require": {
+    "php": ">=8.2",
+    "ext-curl": "*",
+    "mautic/core-lib": "^7.0"
+  },
+  "extra": {
+    "install-directory-name": "AutomatioResearchBundle"
+  }
+}
